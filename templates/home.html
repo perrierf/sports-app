@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          
+    <!-- Left Column: Main News Feed -->
+    <div class="lg:col-span-2 space-y-8">
+      <div class="flex items-center justify-between">
+        <h2 class="text-2xl font-bold border-l-4 border-orange-500 pl-4">
+            {% if request.GET.q %}
+                Search Results: "{{ request.GET.q }}"
+            {% else %}
+                Latest Headlines
+            {% endif %}
+        </h2>
+        <a href="{% url 'home' %}" class="text-orange-500 text-sm font-medium hover:text-orange-400">View All</a>
+      </div>
+
+      <div class="grid gap-6">
+        <!-- Featured Article -->
+        {% if news %}
+        <a href="{{ news.0.url }}" target="_blank" class="group cursor-pointer relative rounded-xl overflow-hidden aspect-video block">
+          <img src="{{ news.0.image }}" alt="Main News" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent flex flex-col justify-end p-6 sm:p-8">
+            <span class="inline-block px-3 py-1 bg-orange-600 text-white text-xs font-bold uppercase tracking-wider rounded mb-3 w-fit">
+              {{ news.0.category }}
+            </span>
+            <h3 class="text-2xl sm:text-3xl font-bold text-white mb-2 leading-tight group-hover:text-orange-400 transition-colors">
+              {{ news.0.title }}
+            </h3>
+            <p class="text-neutral-300 line-clamp-2 max-w-2xl">
+              {{ news.0.summary }}
+            </p>
+          </div>
+        </a>
+        {% else %}
+        <div class="p-8 text-center bg-neutral-800 rounded-xl">
+            <p class="text-neutral-400">No news found. Try searching for something else!</p>
+        </div>
+        {% endif %}
+
+        <!-- Secondary Articles -->
+        <div class="grid sm:grid-cols-2 gap-6">
+          {% for article in news|slice:"1:" %}
+          <a href="{{ article.url }}" target="_blank" class="group cursor-pointer bg-neutral-800 rounded-xl overflow-hidden hover:bg-neutral-800/80 transition-colors block">
+            <div class="aspect-[16/9] overflow-hidden">
+              <img src="{{ article.image }}" alt="{{ article.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+            </div>
+            <div class="p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-orange-500 text-xs font-bold uppercase">{{ article.category }}</span>
+                <span class="text-neutral-500 text-xs">{{ article.time }}</span>
+              </div>
+              <h4 class="font-bold text-lg mb-2 line-clamp-2 group-hover:text-orange-400 transition-colors">
+                {{ article.title }}
+              </h4>
+              <p class="text-neutral-400 text-sm line-clamp-2">
+                {{ article.summary }}
+              </p>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Widgets -->
+    <div class="space-y-8">
+      
+      <!-- User Favorites Widget (Only when logged in) -->
+      {% if user.is_authenticated %}
+      <div class="bg-neutral-800 rounded-xl p-6 border-l-4 border-orange-500">
+          <h3 class="font-bold text-lg mb-4">My Favorites</h3>
+          
+          {% if user_favorites %}
+              <div class="flex flex-wrap gap-2 mb-4">
+              {% for team in user_favorites %}
+                  <span class="px-3 py-1 bg-neutral-700 rounded-full text-sm text-orange-400 border border-neutral-600">{{ team.name }}</span>
+              {% endfor %}
+              </div>
+          {% else %}
+              <p class="text-sm text-neutral-500 mb-4">Add teams to customize your news feed.</p>
+          {% endif %}
+
+          <form action="{% url 'add_favorite' %}" method="post" class="flex gap-2">
+              {% csrf_token %}
+              <input type="text" name="team_name" placeholder="Add Team (e.g. Lakers)" required
+                     class="flex-1 bg-neutral-900 border border-neutral-700 rounded px-3 py-2 text-sm focus:outline-none focus:border-orange-500">
+              <button type="submit" class="bg-orange-500 text-black px-3 py-2 rounded text-sm font-bold hover:bg-orange-400">
+                  +
+              </button>
+          </form>
+      </div>
+      {% endif %}
+
+      <!-- TV Schedule Widget -->
+      <div class="bg-neutral-800 rounded-xl p-6">
+        <div class="flex items-center gap-2 mb-6">
+          <i data-lucide="calendar" class="w-5 h-5 text-orange-500"></i>
+          <h3 class="font-bold text-lg">Upcoming Games</h3>
+        </div>
+        
+        <div class="space-y-4">
+          {% for game in schedule %}
+          <div class="flex items-center justify-between p-3 bg-neutral-900/50 rounded-lg border border-neutral-700/50">
+            <div>
+              <div class="text-xs text-orange-500 font-bold mb-1">{{ game.sport }} &bull; {{ game.time }}</div>
+              <div class="font-semibold text-sm">{{ game.match }}</div>
+            </div>
+            <div class="px-2 py-1 bg-neutral-800 rounded text-xs font-mono text-neutral-400">
+              {{ game.channel }}
+            </div>
+          </div>
+          {% empty %}
+             <p class="text-neutral-500 text-sm">No scheduled games found.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Standings Widget -->
+      <div class="bg-neutral-800 rounded-xl p-6">
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-2">
+            <i data-lucide="trophy" class="w-5 h-5 text-orange-500"></i>
+            <h3 class="font-bold text-lg">Standings</h3>
+          </div>
+        </div>
+        
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-neutral-500 border-b border-neutral-700">
+              <th class="text-left pb-2 pl-2">#</th>
+              <th class="text-left pb-2">Team</th>
+              <th class="text-right pb-2 pr-2">W-L</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-neutral-700">
+            {% for team in standings %}
+            <tr class="group hover:bg-neutral-700/50 transition-colors">
+              <td class="py-3 pl-2 text-neutral-400">{{ team.rank }}</td>
+              <td class="py-3 font-medium group-hover:text-orange-400 transition-colors">{{ team.team }}</td>
+              <td class="py-3 pr-2 text-right text-neutral-400">{{ team.w }}-{{ team.l }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="py-4 text-center text-neutral-500">Standings unavailable</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Newsletter / CTA -->
+      {% if not user.is_authenticated %}
+      <div class="bg-orange-600 rounded-xl p-6 text-center">
+        <h3 class="font-bold text-xl mb-2 text-white">Never Miss a Game</h3>
+        <p class="text-orange-100 text-sm mb-4">Create a free account to customize your news feed.</p>
+        <a href="{% url 'register' %}" class="block w-full bg-white text-orange-600 font-bold py-2 px-4 rounded-lg hover:bg-neutral-100 transition-colors">
+          Join for Free
+        </a>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+{% endblock %}

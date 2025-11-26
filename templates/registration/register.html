@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-md mx-auto bg-neutral-800 p-8 rounded-xl border-t-4 border-orange-500 mt-10">
+    <h2 class="text-2xl font-bold mb-6 text-white">Create Account</h2>
+    <form method="post" class="space-y-4">
+        {% csrf_token %}
+        
+        {% for field in form %}
+        <div>
+            <label class="block text-sm font-medium text-neutral-400 mb-1">{{ field.label }}</label>
+            <!-- Basic styling hook for Django form fields -->
+            <div class="text-black">
+                {{ field }}
+            </div>
+            {% if field.help_text %}
+            <p class="text-xs text-neutral-500 mt-1">{{ field.help_text }}</p>
+            {% endif %}
+            {% for error in field.errors %}
+            <p class="text-xs text-red-500">{{ error }}</p>
+            {% endfor %}
+        </div>
+        {% endfor %}
+
+        <button type="submit" class="w-full bg-orange-500 text-black font-bold py-2 rounded-lg hover:bg-orange-400 transition-colors mt-6">
+            Sign Up
+        </button>
+    </form>
+</div>
+{% endblock %}

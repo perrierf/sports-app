@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SportsPulse</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom scrollbar for webkit */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #171717; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #f97316; }
+    </style>
+</head>
+<body class="min-h-screen bg-neutral-900 text-neutral-100 font-sans selection:bg-orange-500 selection:text-white">
+
+    <!-- Navigation -->
+    <nav class="border-b border-neutral-800 bg-neutral-900/95 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-orange-500 rounded flex items-center justify-center">
+                        <i data-lucide="trending-up" class="text-black w-5 h-5"></i>
+                    </div>
+                    <a href="{% url 'home' %}" class="text-xl font-bold tracking-tight hover:opacity-90 transition-opacity">
+                        SPORTS<span class="text-orange-500">PULSE</span>
+                    </a>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="{% url 'home' %}" class="text-orange-500 font-medium transition-colors hover:text-white">Top News</a>
+                    <a href="{% url 'schedule' %}" class="text-neutral-400 hover:text-white transition-colors font-medium hover:text-orange-500">TV Schedule</a>
+                    <a href="{% url 'standings' %}" class="text-neutral-400 hover:text-white transition-colors font-medium hover:text-orange-500">Standings</a>
+                </div>
+
+                <!-- Right Actions -->
+                <div class="flex items-center gap-4">
+                    <!-- Search Form -->
+                    <form action="{% url 'home' %}" method="get" class="hidden md:flex relative">
+                        <input type="text" name="q" placeholder="Search news..." 
+                               value="{{ request.GET.q|default:'' }}"
+                               class="bg-neutral-800 border-none rounded-full py-1.5 pl-4 pr-10 text-sm focus:ring-1 focus:ring-orange-500 w-64 text-white placeholder-neutral-500">
+                        <button type="submit" class="absolute right-3 top-2.5 hover:text-orange-500 transition-colors">
+                            <i data-lucide="search" class="w-4 h-4 text-neutral-400"></i>
+                        </button>
+                    </form>
+                    
+                    <!-- Auth Buttons -->
+                    {% if user.is_authenticated %}
+                        <span class="text-sm text-neutral-400 hidden sm:block">Hello, {{ user.username }}</span>
+                        <a href="{% url 'logout' %}" class="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold bg-neutral-800 text-neutral-300 hover:text-white hover:bg-neutral-700 transition-all">
+                            <span>Log Out</span>
+                        </a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold bg-orange-500 text-black hover:bg-orange-400 transition-all">
+                            <i data-lucide="log-in" class="w-4 h-4"></i>
+                            <span>Sign In</span>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-neutral-800 bg-neutral-900 mt-12 py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-neutral-500 text-sm">
+            <p>&copy; 2025 SportsPulse. Powered by Django.</p>
+        </div>
+    </footer>
+
+    <!-- Initialize Icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
